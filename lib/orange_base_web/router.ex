@@ -24,6 +24,7 @@ defmodule OrangeBaseWeb.Router do
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug OpenApiSpex.Plug.PutApiSpec, module: OrangeBaseWeb.ApiSpec
   end
 
   pipeline :api_auth do
@@ -52,6 +53,18 @@ defmodule OrangeBaseWeb.Router do
 
     post "/login", SessionController, :create
     post "/refresh-token", SessionController, :refresh
+  end
+
+  scope "/api" do
+    pipe_through :api
+
+    get "/openapi", OpenApiSpex.Plug.RenderSpec, []
+  end
+
+  scope "/" do
+    pipe_through :browser
+
+    get "/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi"
   end
 
   # Protected APIs

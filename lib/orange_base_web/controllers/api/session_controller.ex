@@ -4,6 +4,12 @@ defmodule OrangeBaseWeb.API.SessionController do
   alias OrangeBase.Accounts
   alias OrangeBase.Accounts.Guardian
 
+  alias OrangeBaseWeb.OpenApi.Operations.SessionOperation
+
+  def open_api_operation(action) do
+    SessionOperation.operation(action)
+  end
+
   def create(conn, %{"email" => email, "password" => password}) do
     if user = Accounts.get_user_by_email_and_password(email, password) do
       {:ok, token, _claims} = Guardian.encode_and_sign(user)

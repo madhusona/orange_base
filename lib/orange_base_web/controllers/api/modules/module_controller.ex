@@ -55,4 +55,36 @@ defmodule OrangeBaseWeb.API.Modules.ModuleController do
       entity_id: to_string(id)
     })
   end
+
+  def enable_for_tenant(conn, %{"id" => id}) do
+    module = Modules.get_module!(id)
+    current_user = conn.assigns.current_user
+
+    with {:ok, tenant_module} <-
+           Modules.enable_module_for_tenant(module, current_user.tenant_id, current_user) do
+      json(conn, %{
+        data: %{
+          tenant_id: tenant_module.tenant_id,
+          module_id: tenant_module.module_id,
+          enabled: tenant_module.enabled
+        }
+      })
+    end
+  end
+
+  def disable_for_tenant(conn, %{"id" => id}) do
+    module = Modules.get_module!(id)
+    current_user = conn.assigns.current_user
+
+    with {:ok, tenant_module} <-
+           Modules.disable_module_for_tenant(module, current_user.tenant_id, current_user) do
+      json(conn, %{
+        data: %{
+          tenant_id: tenant_module.tenant_id,
+          module_id: tenant_module.module_id,
+          enabled: tenant_module.enabled
+        }
+      })
+    end
+  end
 end

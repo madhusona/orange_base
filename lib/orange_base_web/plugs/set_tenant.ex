@@ -1,5 +1,6 @@
 defmodule OrangeBaseWeb.Plugs.SetTenant do
   import Plug.Conn
+
   alias OrangeBase.{Repo, Tenants.Tenant}
 
   def init(opts), do: opts
@@ -7,9 +8,12 @@ defmodule OrangeBaseWeb.Plugs.SetTenant do
   def call(%{assigns: %{current_user: %{tenant_id: tid}}} = conn, _opts)
       when not is_nil(tid) do
     case Repo.get(Tenant, tid, prefix: "public") do
-      %Tenant{schema_name: schema, status: "active"} ->
-        Repo.put_tenant(schema)              # <-- everything after this is tenant-scoped
-        assign(conn, :tenant, schema)
+      %Tenant{schema_name: schema, status: "active"} = tenant ->
+        Repo.put_tenant(schema)
+
+        conn
+        |> assign(:tenant, tenant)
+        |> assign(:tenant_schema, schema)
 
       _ ->
         forbid(conn)
