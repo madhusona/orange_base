@@ -2,6 +2,7 @@ defmodule OrangeBase.Repo do
   use Ecto.Repo,
     otp_app: :orange_base,
     adapter: Ecto.Adapters.Postgres
+
   @tenant_key {__MODULE__, :tenant}
 
   @doc "Set the tenant schema for the current process (request)."

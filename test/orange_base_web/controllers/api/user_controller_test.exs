@@ -38,7 +38,9 @@ defmodule OrangeBaseWeb.API.Users.UserControllerTest do
 
   describe "create / delete / restore" do
     test "creates, soft-deletes and restores a user", %{conn: conn} do
-      caller = user_with_permissions(["users.create", "users.delete", "users.update", "users.read"])
+      caller =
+        user_with_permissions(["users.create", "users.delete", "users.update", "users.read"])
+
       email = unique_email()
 
       conn1 =

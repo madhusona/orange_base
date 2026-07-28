@@ -45,9 +45,7 @@ defmodule OrangeBase.Notices do
 
     %Notice{}
     |> Notice.changeset(attrs)
-    |> Repo.insert(
-      prefix: Repo.current_tenant()
-    )
+    |> Repo.insert(prefix: Repo.current_tenant())
   end
 
   def update_notice(%Notice{} = notice, attrs, current_user) do
@@ -55,26 +53,20 @@ defmodule OrangeBase.Notices do
 
     notice
     |> Notice.changeset(attrs)
-    |> Repo.update(
-      prefix: Repo.current_tenant()
-    )
+    |> Repo.update(prefix: Repo.current_tenant())
   end
 
   def delete_notice(%Notice{} = notice, current_user) do
     notice
     |> SoftDelete.soft_delete_changeset(current_user)
-    |> Repo.update(
-      prefix: Repo.current_tenant()
-    )
+    |> Repo.update(prefix: Repo.current_tenant())
   end
 
   def restore_notice(%Notice{} = notice, current_user) do
     notice
     |> SoftDelete.restore_changeset()
     |> Ecto.Changeset.put_change(:updated_by_id, current_user.id)
-    |> Repo.update(
-      prefix: Repo.current_tenant()
-    )
+    |> Repo.update(prefix: Repo.current_tenant())
   end
 
   def change_notice(%Notice{} = notice, attrs \\ %{}) do

@@ -3,8 +3,13 @@ defmodule OrangeBaseWeb.API.Modules.ModuleController do
 
   alias OrangeBase.{Modules, Audit}
   alias OrangeBase.Modules.Module
+  alias OrangeBaseWeb.OpenApi.Operations.ModuleOperation
 
   action_fallback OrangeBaseWeb.FallbackController
+
+  def open_api_operation(action) do
+    ModuleOperation.operation(action)
+  end
 
   def index(conn, params) do
     render(conn, :index, page: Modules.list_modules(params))

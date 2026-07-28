@@ -7,7 +7,8 @@ defmodule OrangeBase.Tenancy do
   @valid ~r/^[a-z][a-z0-9_]{1,48}$/
 
   def create_schema(schema) when is_binary(schema) do
-    true = Regex.match?(@valid, schema)        # injection guard
+    # injection guard
+    true = Regex.match?(@valid, schema)
     Repo.query!(~s(CREATE SCHEMA IF NOT EXISTS "#{schema}"))
     migrate(schema)
   end

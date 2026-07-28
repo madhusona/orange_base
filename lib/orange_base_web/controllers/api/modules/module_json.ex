@@ -8,7 +8,13 @@ defmodule OrangeBaseWeb.API.Modules.ModuleJSON do
   def show(%{module: module}), do: %{data: data(module)}
 
   def data(%Module{} = m) do
-    %{id: m.id, name: m.name, code: m.code, enabled: m.enabled,
-      inserted_at: m.inserted_at, updated_at: m.updated_at}
+    %{
+      id: m.id,
+      name: m.name,
+      code: m.code,
+      enabled: m.enabled,
+      inserted_at: m.inserted_at,
+      updated_at: m.updated_at
+    }
   end
 end

@@ -35,8 +35,14 @@ defmodule OrangeBaseWeb.OpenApi.Operations.SessionOperation do
       description: "Refreshes the access token.",
       security: [],
       responses: %{
-        200 => Operation.response("Token refreshed successfully", "application/json", TokenResponse),
-        401 => Operation.response("Invalid or expired refresh token", "application/json", ErrorResponse)
+        200 =>
+          Operation.response("Token refreshed successfully", "application/json", TokenResponse),
+        401 =>
+          Operation.response(
+            "Invalid or expired refresh token",
+            "application/json",
+            ErrorResponse
+          )
       }
     }
   end

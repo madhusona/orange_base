@@ -33,9 +33,7 @@ defmodule OrangeBase.Notifications do
   def create_notification(attrs) do
     %Notification{}
     |> Notification.changeset(attrs)
-    |> Repo.insert(
-      prefix: Repo.current_tenant()
-    )
+    |> Repo.insert(prefix: Repo.current_tenant())
   end
 
   def list_for_user(user_id, params \\ %{}) do
@@ -64,9 +62,7 @@ defmodule OrangeBase.Notifications do
   def mark_read(%Notification{} = notification) do
     notification
     |> Notification.changeset(%{read_at: DateTime.utc_now() |> DateTime.truncate(:second)})
-    |> Repo.update(
-      prefix: Repo.current_tenant()
-    )
+    |> Repo.update(prefix: Repo.current_tenant())
   end
 
   def mark_all_read(user_id) do
@@ -89,17 +85,13 @@ defmodule OrangeBase.Notifications do
       status: "delivered",
       delivered_at: DateTime.utc_now() |> DateTime.truncate(:second)
     })
-    |> Repo.update(
-      prefix: Repo.current_tenant()
-    )
+    |> Repo.update(prefix: Repo.current_tenant())
   end
 
   def delete_notification(%Notification{} = notification, current_user) do
     notification
     |> SoftDelete.soft_delete_changeset(current_user)
-    |> Repo.update(
-      prefix: Repo.current_tenant()
-    )
+    |> Repo.update(prefix: Repo.current_tenant())
   end
 
   defp maybe_unread_only(query, truthy) when truthy in [true, "true", "1"] do

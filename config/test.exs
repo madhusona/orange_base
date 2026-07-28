@@ -64,5 +64,4 @@ config :orange_base, Oban,
 config :orange_base, Oban, testing: :inline
 
 # ── Local attachment storage root (config/config.exs or per-env) ────
-config :orange_base, OrangeBase.Attachments.Storage,
-  root: Path.expand("priv/uploads")
+config :orange_base, OrangeBase.Attachments.Storage, root: Path.expand("priv/uploads")

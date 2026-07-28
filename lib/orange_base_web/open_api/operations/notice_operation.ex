@@ -113,8 +113,8 @@ defmodule OrangeBaseWeb.OpenApi.Operations.NoticeOperation do
       ],
       responses: %{
         204 => %OpenApiSpex.Response{
-  description: "Notice deleted successfully"
-},
+          description: "Notice deleted successfully"
+        },
         401 => Operation.response("Unauthorized", "application/json", ErrorResponse),
         403 => Operation.response("Forbidden", "application/json", ErrorResponse),
         404 => Operation.response("Notice not found", "application/json", ErrorResponse)

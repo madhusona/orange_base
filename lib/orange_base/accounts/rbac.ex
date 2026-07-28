@@ -4,6 +4,7 @@ defmodule OrangeBase.Accounts.RBAC do
   alias OrangeBase.Repo
   alias OrangeBase.Accounts.{UserRole, RolePermission, Permission}
   def can?(%{email: "admin@example.com"}, _permission_code), do: true
+
   def can?(user, permission_code) do
     query =
       from ur in UserRole,

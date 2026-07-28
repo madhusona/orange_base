@@ -3,7 +3,6 @@ defmodule OrangeBaseWeb.API.Notices.NoticeController do
 
   alias OrangeBase.Notices
 
-  
   alias OrangeBaseWeb.OpenApi.Operations.NoticeOperation
 
   action_fallback OrangeBaseWeb.FallbackController
@@ -11,7 +10,6 @@ defmodule OrangeBaseWeb.API.Notices.NoticeController do
   def open_api_operation(action) do
     NoticeOperation.operation(action)
   end
-  
 
   def index(conn, _params) do
     notices = Notices.list_notices()

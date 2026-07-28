@@ -30,8 +30,17 @@ defmodule OrangeBase.Notifications.Notification do
   def changeset(notification, attrs) do
     notification
     |> cast(attrs, [
-      :user_id, :title, :body, :type, :channel, :metadata,
-      :status, :read_at, :delivered_at, :created_by_id, :updated_by_id
+      :user_id,
+      :title,
+      :body,
+      :type,
+      :channel,
+      :metadata,
+      :status,
+      :read_at,
+      :delivered_at,
+      :created_by_id,
+      :updated_by_id
     ])
     |> validate_required([:user_id, :title, :type, :channel])
     |> validate_length(:title, min: 1, max: 200)

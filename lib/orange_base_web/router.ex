@@ -10,7 +10,8 @@ defmodule OrangeBaseWeb.Router do
   import OrangeBaseWeb.Routers.AuditRoutes
   import OrangeBaseWeb.Routers.NotificationRoutes
   import OrangeBaseWeb.Routers.AttachmentRoutes
-  #import OrangeBaseWeb.Routers.AdminUserRoutes
+  # import OrangeBaseWeb.Routers.AdminUserRoutes
+  import OrangeBaseWeb.Routers.VehicleTrackerRoutes
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -64,7 +65,17 @@ defmodule OrangeBaseWeb.Router do
   scope "/" do
     pipe_through :browser
 
-    get "/swaggerui", OpenApiSpex.Plug.SwaggerUI, path: "/api/openapi"
+    get "/swaggerui",
+      OpenApiSpex.Plug.SwaggerUI,
+      path: "/api/openapi",
+      doc_expansion: "none",
+      filter: true,
+      deep_linking: true,
+      default_models_expand_depth: -1,
+      display_request_duration: true,
+      persist_authorization: true,
+      tags_sorter: "alpha",
+      operations_sorter: "alpha"
   end
 
   # Protected APIs
@@ -77,7 +88,7 @@ defmodule OrangeBaseWeb.Router do
 
   # People Module
   scope "/api/people", OrangeBaseWeb.API do
-    pipe_through [:api, :api_auth, :set_tenant,:people_read]
+    pipe_through [:api, :api_auth, :set_tenant, :people_read]
 
     get "/", PeopleController, :index
     get "/:id", PeopleController, :show
@@ -85,14 +96,14 @@ defmodule OrangeBaseWeb.Router do
 
   # Housing Module
   scope "/api/housing", OrangeBaseWeb.API do
-    pipe_through [:api, :api_auth,:set_tenant, :housing_read]
+    pipe_through [:api, :api_auth, :set_tenant, :housing_read]
 
     get "/", HousingController, :index
   end
 
   # Finance Module
   scope "/api/finance", OrangeBaseWeb.API do
-    pipe_through [:api, :api_auth,:set_tenant, :finance_read]
+    pipe_through [:api, :api_auth, :set_tenant, :finance_read]
 
     get "/", FinanceController, :index
   end
@@ -111,7 +122,8 @@ defmodule OrangeBaseWeb.Router do
   audit_routes()
   notification_routes()
   attachment_routes()
-  #admin_user_routes()
+  vehicle_tracker_routes()
+  # admin_user_routes()
 
   if Application.compile_env(:orange_base, :dev_routes) do
     import Phoenix.LiveDashboard.Router

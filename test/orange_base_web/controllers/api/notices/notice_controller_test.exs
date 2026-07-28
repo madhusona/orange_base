@@ -23,7 +23,13 @@ defmodule OrangeBaseWeb.API.Notices.NoticeControllerTest do
 
   defp grant(user, permission_codes) do
     ensure_module_enabled()
-    role = Repo.insert!(%Role{name: "Test Role #{System.unique_integer()}", code: "test_role_#{System.unique_integer([:positive])}"})
+
+    role =
+      Repo.insert!(%Role{
+        name: "Test Role #{System.unique_integer()}",
+        code: "test_role_#{System.unique_integer([:positive])}"
+      })
+
     Repo.insert!(%UserRole{user_id: user.id, role_id: role.id})
 
     Enum.each(permission_codes, fn code ->
