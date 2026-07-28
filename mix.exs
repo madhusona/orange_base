@@ -69,6 +69,7 @@ defmodule OrangeBase.MixProject do
       {:bandit, "~> 1.5"},
       {:guardian, "~> 2.3"},
       {:oban, "~> 2.18"},
+      {:open_api_spex, "~> 3.21"}
     ]
   end
 

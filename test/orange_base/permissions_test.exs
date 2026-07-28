@@ -31,8 +31,12 @@ defmodule OrangeBase.PermissionsTest do
   end
 
   test "list filters by module", %{actor: actor} do
-    {:ok, p} = Permissions.create_permission(
-      %{"code" => "billing.read", "name" => "x", "module" => "billing"}, actor)
+    {:ok, p} =
+      Permissions.create_permission(
+        %{"code" => "billing.read", "name" => "x", "module" => "billing"},
+        actor
+      )
+
     _other = permission_fixture(%{module: "other"})
 
     page = Permissions.list_permissions(%{"module" => "billing"})

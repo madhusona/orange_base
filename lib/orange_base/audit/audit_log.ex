@@ -17,7 +17,16 @@ defmodule OrangeBase.Audit.AuditLog do
 
   def changeset(audit_log, attrs) do
     audit_log
-    |> cast(attrs, [:user_id, :action, :module, :entity, :entity_id, :metadata, :ip_address, :user_agent])
+    |> cast(attrs, [
+      :user_id,
+      :action,
+      :module,
+      :entity,
+      :entity_id,
+      :metadata,
+      :ip_address,
+      :user_agent
+    ])
     |> validate_required([:action, :module])
   end
 end

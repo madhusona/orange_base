@@ -10,10 +10,39 @@ defmodule OrangeBase.Modules do
   import Ecto.Query, warn: false
 
   alias OrangeBase.Repo
-  alias OrangeBase.Modules.{Module, FeatureFlag}
+  alias OrangeBase.Modules.{Module, FeatureFlag, TenantModule}
   alias OrangeBase.Core.{Pagination, Search}
 
   ## --- Modules ---
+
+  def enable_module_for_tenant(%Module{} = module, tenant_id, current_user) do
+    set_module_for_tenant(module, tenant_id, true, current_user)
+  end
+
+  def disable_module_for_tenant(%Module{} = module, tenant_id, current_user) do
+    set_module_for_tenant(module, tenant_id, false, current_user)
+  end
+
+  defp set_module_for_tenant(%Module{} = module, tenant_id, enabled, current_user) do
+    attrs = %{
+      tenant_id: tenant_id,
+      module_id: module.id,
+      enabled: enabled,
+      user_id: current_user.id
+    }
+
+    case Repo.get_by(TenantModule, [tenant_id: tenant_id, module_id: module.id], prefix: "public") do
+      nil ->
+        %TenantModule{}
+        |> TenantModule.changeset(attrs)
+        |> Repo.insert(prefix: "public")
+
+      tenant_module ->
+        tenant_module
+        |> TenantModule.changeset(attrs)
+        |> Repo.update(prefix: "public")
+    end
+  end
 
   def list_modules(params \\ %{}) do
     Module

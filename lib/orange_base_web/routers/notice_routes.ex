@@ -26,14 +26,14 @@ defmodule OrangeBaseWeb.Routers.NoticeRoutes do
       end
 
       scope "/api/notices", OrangeBaseWeb.API.Notices do
-        pipe_through [:api, :api_auth, :set_tenant,:notices_module_enabled, :notices_read]
+        pipe_through [:api, :api_auth, :set_tenant, :notices_module_enabled, :notices_read]
 
         get "/", NoticeController, :index
         get "/:id", NoticeController, :show
       end
 
       scope "/api/notices", OrangeBaseWeb.API.Notices do
-        pipe_through [:api, :api_auth,  :set_tenant,:notices_module_enabled, :notices_create]
+        pipe_through [:api, :api_auth, :set_tenant, :notices_module_enabled, :notices_create]
 
         post "/", NoticeController, :create
       end
@@ -46,7 +46,7 @@ defmodule OrangeBaseWeb.Routers.NoticeRoutes do
       end
 
       scope "/api/notices", OrangeBaseWeb.API.Notices do
-        pipe_through [:api, :api_auth,  :set_tenant,:notices_module_enabled, :notices_delete]
+        pipe_through [:api, :api_auth, :set_tenant, :notices_module_enabled, :notices_delete]
 
         delete "/:id", NoticeController, :delete
       end

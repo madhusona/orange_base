@@ -11,7 +11,9 @@ defmodule OrangeBase.RolesTest do
   end
 
   test "create role", %{actor: actor} do
-    assert {:ok, %Role{} = role} = Roles.create_role(%{"name" => "Editor", "code" => "editor"}, actor)
+    assert {:ok, %Role{} = role} =
+             Roles.create_role(%{"name" => "Editor", "code" => "editor"}, actor)
+
     assert role.code == "editor"
   end
 

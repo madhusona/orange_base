@@ -28,8 +28,16 @@ defmodule OrangeBase.Attachments.Attachment do
   def changeset(attachment, attrs) do
     attachment
     |> cast(attrs, [
-      :owner_type, :owner_id, :filename, :content_type, :byte_size,
-      :checksum, :storage_key, :metadata, :created_by_id, :updated_by_id
+      :owner_type,
+      :owner_id,
+      :filename,
+      :content_type,
+      :byte_size,
+      :checksum,
+      :storage_key,
+      :metadata,
+      :created_by_id,
+      :updated_by_id
     ])
     |> validate_required([:owner_type, :owner_id, :filename, :storage_key, :byte_size])
     |> validate_length(:filename, min: 1, max: 255)

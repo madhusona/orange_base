@@ -37,7 +37,7 @@ defmodule OrangeBase.Accounts.User do
   """
   def management_changeset(user, attrs, opts \\ []) do
     user
-    |> cast(attrs, [:email, :name, :status,:tenant_id, :created_by_id, :updated_by_id])
+    |> cast(attrs, [:email, :name, :status, :tenant_id, :created_by_id, :updated_by_id])
     |> validate_required([:email])
     |> validate_format(:email, ~r/^[^@,;\s]+@[^@,;\s]+$/,
       message: "must have the @ sign and no spaces"

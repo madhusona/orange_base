@@ -42,8 +42,8 @@ defmodule OrangeBaseWeb.Admin.UserLive.Index do
         <tbody>
           <%= for user <- @users do %>
             <tr>
-              <td class="border px-2 py-1"><%= user.id %></td>
-              <td class="border px-2 py-1"><%= user.email %></td>
+              <td class="border px-2 py-1">{user.id}</td>
+              <td class="border px-2 py-1">{user.email}</td>
               <td class="border px-2 py-1">
                 <.link navigate={~p"/admin/users/#{user.id}/edit"}>Edit</.link>
               </td>

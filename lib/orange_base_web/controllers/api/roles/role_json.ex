@@ -10,8 +10,7 @@ defmodule OrangeBaseWeb.API.Roles.RoleJSON do
   end
 
   def data(%Role{} = r) do
-    %{id: r.id, name: r.name, code: r.code,
-      inserted_at: r.inserted_at, updated_at: r.updated_at}
+    %{id: r.id, name: r.name, code: r.code, inserted_at: r.inserted_at, updated_at: r.updated_at}
   end
 
   defp permission(%Permission{} = p) do

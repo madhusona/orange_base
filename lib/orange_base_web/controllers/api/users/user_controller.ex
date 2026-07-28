@@ -3,8 +3,13 @@ defmodule OrangeBaseWeb.API.Users.UserController do
 
   alias OrangeBase.{Users, Audit}
   alias OrangeBase.Accounts.User
+  alias OrangeBaseWeb.OpenApi.Operations.UserOperation
 
   action_fallback OrangeBaseWeb.FallbackController
+
+  def open_api_operation(action) do
+    UserOperation.operation(action)
+  end
 
   def index(conn, params) do
     page = Users.list_users(params)
