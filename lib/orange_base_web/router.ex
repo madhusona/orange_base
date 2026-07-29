@@ -12,6 +12,7 @@ defmodule OrangeBaseWeb.Router do
   import OrangeBaseWeb.Routers.AttachmentRoutes
   # import OrangeBaseWeb.Routers.AdminUserRoutes
   import OrangeBaseWeb.Routers.VehicleTrackerRoutes
+  import OrangeBaseWeb.Routers.LanguageCoachRoutes
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -66,16 +67,16 @@ defmodule OrangeBaseWeb.Router do
     pipe_through :browser
 
     get "/swaggerui",
-      OpenApiSpex.Plug.SwaggerUI,
-      path: "/api/openapi",
-      doc_expansion: "none",
-      filter: true,
-      deep_linking: true,
-      default_models_expand_depth: -1,
-      display_request_duration: true,
-      persist_authorization: true,
-      tags_sorter: "alpha",
-      operations_sorter: "alpha"
+        OpenApiSpex.Plug.SwaggerUI,
+        path: "/api/openapi",
+        doc_expansion: "none",
+        filter: true,
+        deep_linking: true,
+        default_models_expand_depth: -1,
+        display_request_duration: true,
+        persist_authorization: true,
+        tags_sorter: "alpha",
+        operations_sorter: "alpha"
   end
 
   # Protected APIs
@@ -123,6 +124,7 @@ defmodule OrangeBaseWeb.Router do
   notification_routes()
   attachment_routes()
   vehicle_tracker_routes()
+  language_coach_routes()
   # admin_user_routes()
 
   if Application.compile_env(:orange_base, :dev_routes) do
