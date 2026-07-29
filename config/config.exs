@@ -81,6 +81,13 @@ config :orange_base, Oban,
   repo: OrangeBase.Repo,
   queues: [
     default: 10,
+    language_coach: 5
+  ]
+
+config :orange_base, Oban,
+  repo: OrangeBase.Repo,
+  queues: [
+    default: 10,
     notifications: 20,
     maintenance: 5
   ],

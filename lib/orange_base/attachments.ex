@@ -1,10 +1,8 @@
 defmodule OrangeBase.Attachments do
   @moduledoc """
-  File Attachment Framework.
+  Core file attachment framework.
 
-  Polymorphic attachments: any record in any module is identified by
-  (`owner_type`, `owner_id`) — e.g. {"notice", 42}. Blob bytes go to
-  `Attachments.Storage`; metadata rows are soft-deletable.
+  Attachment metadata is stored in the shared `public.attachments` table.
   """
 
   import Ecto.Query, warn: false
@@ -13,13 +11,8 @@ defmodule OrangeBase.Attachments do
   alias OrangeBase.Common.SoftDelete
   alias OrangeBase.Attachments.{Attachment, Storage}
 
-  @doc """
-  Attaches an uploaded file to an owner record.
+  @prefix "public"
 
-  `upload` is a map with :binary (raw bytes), :filename, :content_type.
-  Stores the blob, then records the metadata row. Rolls back the blob if
-  the DB insert fails.
-  """
   def attach(owner_type, owner_id, upload, current_user) do
     binary = upload[:binary] || upload["binary"]
     filename = upload[:filename] || upload["filename"] || "file"
@@ -32,13 +25,20 @@ defmodule OrangeBase.Attachments do
         "filename" => filename,
         "content_type" => content_type,
         "byte_size" => byte_size(binary),
-        "checksum" => :crypto.hash(:sha256, binary) |> Base.encode16(case: :lower),
+        "checksum" =>
+          :crypto.hash(:sha256, binary)
+          |> Base.encode16(case: :lower),
         "storage_key" => storage_key,
         "created_by_id" => current_user && current_user.id,
         "updated_by_id" => current_user && current_user.id
       }
 
-      case %Attachment{} |> Attachment.changeset(attrs) |> Repo.insert() do
+      result =
+        %Attachment{}
+        |> Attachment.changeset(attrs)
+        |> Repo.insert(prefix: @prefix)
+
+      case result do
         {:ok, attachment} ->
           {:ok, attachment}
 
@@ -52,30 +52,33 @@ defmodule OrangeBase.Attachments do
   def list_for(owner_type, owner_id) do
     Attachment
     |> SoftDelete.active()
-    |> where([a], a.owner_type == ^to_string(owner_type) and a.owner_id == ^owner_id)
-    |> order_by([a], desc: a.inserted_at)
-    |> Repo.all()
+    |> where(
+      [attachment],
+      attachment.owner_type == ^to_string(owner_type) and
+        attachment.owner_id == ^owner_id
+    )
+    |> order_by([attachment], desc: attachment.inserted_at)
+    |> Repo.all(prefix: @prefix)
   end
 
   def get!(id) do
     Attachment
     |> SoftDelete.active()
-    |> Repo.get!(id)
+    |> Repo.get!(id, prefix: @prefix)
   end
 
-  @doc "Returns {:ok, binary} of the stored blob."
-  def download(%Attachment{storage_key: key}), do: Storage.fetch(key)
+  def download(%Attachment{storage_key: storage_key}) do
+    Storage.fetch(storage_key)
+  end
 
-  @doc "Soft-deletes the metadata row; blob is purged later by a cleanup job."
   def delete_attachment(%Attachment{} = attachment, current_user) do
     attachment
     |> SoftDelete.soft_delete_changeset(current_user)
-    |> Repo.update()
+    |> Repo.update(prefix: @prefix)
   end
 
-  @doc "Hard-deletes blob + row. Use for the eventual purge job."
   def purge(%Attachment{} = attachment) do
     Storage.delete(attachment.storage_key)
-    Repo.delete(attachment)
+    Repo.delete(attachment, prefix: @prefix)
   end
 end
