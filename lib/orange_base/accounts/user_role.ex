@@ -12,7 +12,9 @@ defmodule OrangeBase.Accounts.UserRole do
   @doc false
   def changeset(user_role, attrs) do
     user_role
-    |> cast(attrs, [])
-    |> validate_required([])
+    |> cast(attrs, [:user_id, :role_id])
+    |> validate_required([:user_id, :role_id])
+    |> foreign_key_constraint(:user_id)
+    |> foreign_key_constraint(:role_id)
   end
 end

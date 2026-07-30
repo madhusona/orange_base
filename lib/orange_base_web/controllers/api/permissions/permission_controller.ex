@@ -3,8 +3,13 @@ defmodule OrangeBaseWeb.API.Permissions.PermissionController do
 
   alias OrangeBase.{Permissions, Audit}
   alias OrangeBase.Accounts.Permission
+  alias OrangeBaseWeb.OpenApi.Operations.PermissionOperation
 
   action_fallback OrangeBaseWeb.FallbackController
+
+  def open_api_operation(action) do
+    PermissionOperation.operation(action)
+  end
 
   def index(conn, params) do
     render(conn, :index, page: Permissions.list_permissions(params))

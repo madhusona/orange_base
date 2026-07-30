@@ -3,8 +3,13 @@ defmodule OrangeBaseWeb.API.Roles.RoleController do
 
   alias OrangeBase.{Roles, Audit}
   alias OrangeBase.Accounts.Role
+  alias OrangeBaseWeb.OpenApi.Operations.RoleOperation
 
   action_fallback OrangeBaseWeb.FallbackController
+
+  def open_api_operation(action) do
+    RoleOperation.operation(action)
+  end
 
   def index(conn, params) do
     render(conn, :index, page: Roles.list_roles(params))
