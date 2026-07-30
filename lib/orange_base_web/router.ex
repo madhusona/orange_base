@@ -13,6 +13,7 @@ defmodule OrangeBaseWeb.Router do
   # import OrangeBaseWeb.Routers.AdminUserRoutes
   import OrangeBaseWeb.Routers.VehicleTrackerRoutes
   import OrangeBaseWeb.Routers.LanguageCoachRoutes
+  import OrangeBaseWeb.Routers.TenantRoutes
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -125,6 +126,7 @@ defmodule OrangeBaseWeb.Router do
   attachment_routes()
   vehicle_tracker_routes()
   language_coach_routes()
+  tenant_routes()
   # admin_user_routes()
 
   if Application.compile_env(:orange_base, :dev_routes) do

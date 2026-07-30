@@ -98,20 +98,26 @@ defmodule OrangeBase.Roles do
 
   def assign_role_to_user(user_id, role_id) do
     %UserRole{}
-    |> UserRole.changeset(%{})
-    |> Ecto.Changeset.put_change(:user_id, user_id)
-    |> Ecto.Changeset.put_change(:role_id, role_id)
+    |> UserRole.changeset(%{
+      user_id: user_id,
+      role_id: role_id
+    })
     |> Repo.insert(on_conflict: :nothing)
   end
 
   def remove_role_from_user(user_id, role_id) do
-    {count, _} =
-      Repo.delete_all(
-        from ur in UserRole,
-          where: ur.user_id == ^user_id and ur.role_id == ^role_id
-      )
+    with {user_id, ""} <- Integer.parse(to_string(user_id)),
+         {role_id, ""} <- Integer.parse(to_string(role_id)) do
+      {count, _} =
+        Repo.delete_all(
+          from ur in UserRole,
+            where: ur.user_id == ^user_id and ur.role_id == ^role_id
+        )
 
-    {:ok, count}
+      {:ok, count}
+    else
+      _ -> {:error, :invalid_id}
+    end
   end
 
   def list_user_roles(user_id) do
