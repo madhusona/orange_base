@@ -1,0 +1,463 @@
+ORANGEBASE AVAILABLE ROLES AND PERMISSION MAPPING
+=================================================
+Repository reviewed: madhusona/orange_base
+Prepared: 2026-07-30
+
+PURPOSE
+-------
+Use this file while:
+1. Adding permission checks to module routes.
+2. Documenting required permissions in OpenAPI operations.
+3. Creating module seed files.
+4. Assigning roles to users.
+5. Reviewing which roles are currently available.
+
+IMPORTANT DESIGN RULE
+---------------------
+Protect API routes using PERMISSION CODES, not role names.
+
+Correct:
+  RequirePermission, "notices.create"
+
+Avoid:
+  Allow only role "notices_manager"
+
+Reason:
+A role is a configurable collection of permissions. The same permission may be
+granted to several roles without changing route code.
+
+Permission code format:
+  <module_code>.<action>
+
+Examples:
+  notices.read
+  vehicle_tracker.manage_trips
+  language_coach.practice
+
+
+CURRENTLY AVAILABLE GLOBAL ROLE
+===============================
+
+1. System Admin
+   Role code:
+     system_admin
+
+   Intended access:
+     Full platform administration and all module permissions.
+
+   Important implementation warning:
+     The main seed grants System Admin all permissions that exist when that
+     seed runs. Vehicle Tracker and Language Coach create additional
+     permissions in separate module seed files.
+
+     Therefore, every module seed should explicitly grant all newly created
+     module permissions to system_admin. Otherwise, System Admin may not
+     automatically receive permissions created after the main seed.
+
+
+CURRENTLY AVAILABLE MODULE ROLES
+================================
+
+MODULE: NOTICES
+---------------
+Module code:
+  notices
+
+Role: Notices Viewer
+Role code:
+  notices_viewer
+
+Permissions:
+  notices.read
+
+Use for:
+  Users who can only list and view notices.
+
+
+Role: Notices Manager
+Role code:
+  notices_manager
+
+Permissions:
+  notices.read
+  notices.create
+  notices.update
+  notices.delete
+  notices.restore
+
+Use for:
+  Users who manage the complete notice lifecycle.
+
+
+System Admin:
+  Must have all Notices permissions.
+
+
+MODULE: VEHICLE TRACKER
+-----------------------
+Module code:
+  vehicle_tracker
+
+Role: Fleet Admin
+Role code:
+  fleet_admin
+
+Permissions:
+  vehicle_tracker.read
+  vehicle_tracker.create
+  vehicle_tracker.update
+  vehicle_tracker.delete
+  vehicle_tracker.restore
+  vehicle_tracker.manage_types
+  vehicle_tracker.assign_people
+  vehicle_tracker.manage_devices
+  vehicle_tracker.manage_documents
+  vehicle_tracker.manage_trips
+  vehicle_tracker.view_tracking
+  vehicle_tracker.share_tracking
+
+Use for:
+  Full Vehicle Tracker module administration.
+
+
+Role: Vehicle Operator
+Role code:
+  vehicle_operator
+
+Permissions:
+  vehicle_tracker.read
+  vehicle_tracker.manage_trips
+  vehicle_tracker.view_tracking
+
+Use for:
+  Dispatchers, transport coordinators, or staff operating trips.
+
+
+Role: Vehicle Viewer
+Role code:
+  vehicle_viewer
+
+Permissions:
+  vehicle_tracker.read
+  vehicle_tracker.view_tracking
+
+Use for:
+  Read-only fleet and tracking access.
+
+
+System Admin:
+  Must be explicitly granted all Vehicle Tracker permissions by the module
+  seed.
+
+
+MODULE: LANGUAGE COACH
+----------------------
+Module code:
+  language_coach
+
+Role: Language Learner
+Role code:
+  language_learner
+
+Permissions:
+  language_coach.practice
+  language_coach.view_progress
+
+Use for:
+  Learners using the speaking practice module and viewing their progress.
+
+
+Role: Language Teacher
+Role code:
+  language_teacher
+
+Permissions:
+  language_coach.practice
+  language_coach.manage_learners
+  language_coach.view_progress
+
+Use for:
+  Teachers who supervise learners and review progress.
+
+
+Role: Language Coach Admin
+Role code:
+  language_coach_admin
+
+Permissions:
+  language_coach.practice
+  language_coach.manage_learners
+  language_coach.view_progress
+  language_coach.manage_programmes
+  language_coach.manage_settings
+
+Use for:
+  Full Language Coach administration.
+
+
+System Admin:
+  Must be explicitly granted all Language Coach permissions by the module
+  seed.
+
+
+CORE AREAS WITHOUT DEDICATED SEEDED ROLES
+=========================================
+The reviewed repository does not currently define dedicated seeded role bundles
+for the following platform areas:
+
+  users
+  roles
+  permissions
+  modules
+  tenants
+  audit
+  attachments
+  notifications
+
+Until dedicated roles are created, access to their administrative actions
+should normally be limited to system_admin.
+
+Do not assume that a role exists only because a controller or route exists.
+Create the permission records and role-permission mappings explicitly.
+
+
+RECOMMENDED STANDARD FOR NEW MODULES
+====================================
+The following is a recommended naming pattern for future modules. These are
+templates and are NOT automatically available until added to a seed or through
+the Roles API.
+
+1. <module>_viewer
+   Typical permissions:
+     <module>.read
+
+2. <module>_operator
+   Typical permissions:
+     <module>.read
+     Operational action permissions only
+
+3. <module>_manager
+   Typical permissions:
+     <module>.read
+     <module>.create
+     <module>.update
+     Module workflow permissions
+
+4. <module>_admin
+   Typical permissions:
+     Every permission belonging to the module
+
+Example for an Attendance module:
+  attendance_viewer
+  attendance_operator
+  attendance_manager
+  attendance_admin
+
+
+STANDARD PERMISSION ACTIONS
+===========================
+Use only the actions required by the module.
+
+Common CRUD permissions:
+  <module>.read
+  <module>.create
+  <module>.update
+  <module>.delete
+  <module>.restore
+
+Common administrative permissions:
+  <module>.manage_settings
+  <module>.manage_types
+  <module>.manage_users
+  <module>.manage_documents
+  <module>.export
+  <module>.approve
+  <module>.reject
+
+Use specific permission names for business actions.
+
+Good:
+  vehicle_tracker.manage_trips
+  vehicle_tracker.share_tracking
+  language_coach.manage_programmes
+
+Avoid vague codes:
+  vehicle_tracker.manage
+  language_coach.full_access
+
+
+OPENAPI PERMISSION DOCUMENTATION
+================================
+Every protected OpenAPI operation should identify:
+
+  Authentication:
+    Bearer JWT required
+
+  Required module:
+    The enabled module code
+
+  Required permission:
+    The exact permission code checked by the route
+
+Example operation documentation:
+
+  Operation:
+    Create Notice
+
+  Authentication:
+    Bearer JWT
+
+  Required module:
+    notices
+
+  Required permission:
+    notices.create
+
+Suggested text in the OpenAPI description:
+  "Requires the notices.create permission."
+
+The permission documented in OpenAPI must exactly match the value passed to
+OrangeBaseWeb.Plugs.RequirePermission.
+
+
+HTTP ACTION TO PERMISSION MAPPING
+=================================
+GET collection:
+  <module>.read
+
+GET single record:
+  <module>.read
+
+POST create:
+  <module>.create
+
+PUT or PATCH:
+  <module>.update
+
+DELETE:
+  <module>.delete
+
+POST restore:
+  <module>.restore
+
+POST special workflow action:
+  Use a specific permission such as:
+    <module>.approve
+    <module>.assign
+    <module>.share
+    <module>.manage_trips
+
+
+MODULE SEED CHECKLIST
+=====================
+Every new module seed should:
+
+[ ] Create or enable the module record.
+[ ] Create all permission records in the public schema.
+[ ] Create module-specific roles.
+[ ] Assign permissions to each module role.
+[ ] Grant every module permission to system_admin.
+[ ] Avoid duplicate role-permission records.
+[ ] Use stable lowercase snake_case role codes.
+[ ] Use stable lowercase permission codes.
+[ ] Keep the module field equal to the module code.
+[ ] Be safe to run more than once.
+[ ] Print the created module, permissions, and roles.
+[ ] Add tests for each role-permission combination.
+
+
+SYSTEM ADMIN GRANT EXAMPLE
+==========================
+Conceptual Elixir logic for every module seed:
+
+  system_admin =
+    Repo.get_by!(Role, [code: "system_admin"], prefix: "public")
+
+  Enum.each(module_permissions, fn permission ->
+    unless role_permission_exists?(system_admin.id, permission.id) do
+      create_role_permission(system_admin.id, permission.id)
+    end
+  end)
+
+This must use the repository's current RolePermission fields, tenant handling,
+timestamps, and actor/user attribution conventions.
+
+
+ROLE ASSIGNMENT GUIDANCE
+========================
+A user may have more than one role.
+
+Examples:
+
+1. Teacher who also manages notices:
+     language_teacher
+     notices_manager
+
+2. Transport staff with read-only notices:
+     vehicle_operator
+     notices_viewer
+
+3. Platform administrator:
+     system_admin
+
+Prefer combining focused roles instead of creating broad mixed-purpose roles.
+
+
+CURRENT ROLE CODE SUMMARY
+=========================
+Global:
+  system_admin
+
+Notices:
+  notices_viewer
+  notices_manager
+
+Vehicle Tracker:
+  fleet_admin
+  vehicle_operator
+  vehicle_viewer
+
+Language Coach:
+  language_learner
+  language_teacher
+  language_coach_admin
+
+
+CURRENT PERMISSION CODE SUMMARY
+===============================
+Notices:
+  notices.read
+  notices.create
+  notices.update
+  notices.delete
+  notices.restore
+
+Vehicle Tracker:
+  vehicle_tracker.read
+  vehicle_tracker.create
+  vehicle_tracker.update
+  vehicle_tracker.delete
+  vehicle_tracker.restore
+  vehicle_tracker.manage_types
+  vehicle_tracker.assign_people
+  vehicle_tracker.manage_devices
+  vehicle_tracker.manage_documents
+  vehicle_tracker.manage_trips
+  vehicle_tracker.view_tracking
+  vehicle_tracker.share_tracking
+
+Language Coach:
+  language_coach.practice
+  language_coach.manage_learners
+  language_coach.view_progress
+  language_coach.manage_programmes
+  language_coach.manage_settings
+
+
+FINAL RULE
+==========
+Routes check permissions.
+Roles group permissions.
+Users receive roles.
+Modules must be enabled separately.
+OpenAPI documents the exact required permission.

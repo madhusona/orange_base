@@ -16,7 +16,7 @@ defmodule OrangeBaseWeb.ApiSpec do
   def spec do
     %OpenApi{
       servers: [
-        %Server{url: "http://localhost:4000"}
+        Server.from_endpoint(OrangeBaseWeb.Endpoint)
       ],
       info: %Info{
         title: "OrangeBase API",

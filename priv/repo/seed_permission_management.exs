@@ -74,11 +74,11 @@ management_permissions = [
   get_or_create_permission.("Manage Permissions", "permissions.write", "permissions")
 ]
 
-system_admin = get_or_create_role.("System Admin", "system_admin")
+super_admin = get_or_create_role.("System Admin", "super_admin")
 permission_manager = get_or_create_role.("Permission Manager", "permission_manager")
 
 Enum.each(management_permissions, fn permission ->
-  grant.(system_admin, permission)
+  grant.(super_admin, permission)
   grant.(permission_manager, permission)
 end)
 

@@ -63,7 +63,7 @@ all_permissions = [
   delete_permission
 ]
 
-system_admin = create_role.("System Admin", "system_admin")
+super_admin = create_role.("System Admin", "super_admin")
 tenant_viewer = create_role.("Tenant Viewer", "tenant_viewer")
 tenant_manager = create_role.("Tenant Manager", "tenant_manager")
 tenant_admin = create_role.("Tenant Administrator", "tenant_admin")
@@ -76,7 +76,7 @@ end)
 
 Enum.each(all_permissions, fn permission ->
   grant.(tenant_admin, permission)
-  grant.(system_admin, permission)
+  grant.(super_admin, permission)
 end)
 
 IO.puts("")
