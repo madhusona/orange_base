@@ -1,0 +1,3 @@
+[tools]
+erlang = { version = "27.3.4.8", install_env = { KERL_CONFIGURE_OPTIONS = "--without-javac --without-wx" } }
+elixir = "1.17.3-otp-26"
